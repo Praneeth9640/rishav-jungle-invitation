@@ -8,7 +8,11 @@ import { JungleHero } from '@/components/ui/JungleHero'
 import { SoundGate } from '@/components/SoundGate'
 import { SoundToggle } from '@/components/SoundToggle'
 
-type RevealPhase = 'closed' | 'opening' | 'revealing' | 'open'
+/**
+ * Reveal phases mirror The Sacred Garden:
+ * closed → cinematic (envelope fade + open sequence) → revealing (cinematic fade out) → open
+ */
+type RevealPhase = 'closed' | 'cinematic' | 'revealing' | 'open'
 
 export default function App() {
   const [phase, setPhase] = useState<RevealPhase>('closed')
@@ -43,7 +47,8 @@ export default function App() {
   }, [])
 
   const onRevealStart = useCallback(() => {
-    setPhase('opening')
+    // Mount inside under the cinematic (like Sacred Garden page under video)
+    setPhase('cinematic')
     document.body.classList.remove('is-locked')
     void playSound()
   }, [playSound])
@@ -85,13 +90,8 @@ export default function App() {
         {showInside && (
           <motion.div
             key="inside"
-            initial={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }}
-            animate={{
-              opacity: phase === 'opening' ? 0.55 : 1,
-              scale: phase === 'opening' ? 0.97 : 1,
-              filter: phase === 'opening' ? 'blur(4px)' : 'blur(0px)',
-            }}
-            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
           >
             <LeafDrift />
 
