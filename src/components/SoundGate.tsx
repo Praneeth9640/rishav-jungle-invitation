@@ -1,160 +1,274 @@
 /**
- * Closed invitation card — cream Wild One envelope with animal strip artwork.
- * Tap opens: flap lift → card unfold → handoff to the inside page.
+ * Closed safari envelope gate — matches Cloud's watercolor screenshot.
+ * Reveal phases mirror vasanthi-pavan.vercel.app:
+ * closed → ignite → seamGlow → lifting → dissolve → gone
  */
-import { motion, useReducedMotion } from 'framer-motion'
-import { useCallback, useState } from 'react'
-import { EVENT } from '@/data/event'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+type GatePhase = 'closed' | 'ignite' | 'seamGlow' | 'lifting' | 'dissolve' | 'gone'
 
 type SoundGateProps = {
-  onOpen: () => void
+  onRevealStart: () => void
+  onDissolveStart: () => void
+  onOpened: () => void
 }
 
-export function SoundGate({ onOpen }: SoundGateProps) {
+const TIMING = {
+  seamGlow: 850,
+  lifting: 2050,
+  dissolve: 4350,
+  done: 5450,
+} as const
+
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
+const EASE_LIFT: [number, number, number, number] = [0.3, 0.06, 0.24, 1]
+
+export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGateProps) {
   const reduced = !!useReducedMotion()
-  const [opening, setOpening] = useState(false)
+  const [phase, setPhase] = useState<GatePhase>('closed')
+  const started = useRef(false)
+  const timers = useRef<number[]>([])
+
+  useEffect(() => {
+    const img = new Image()
+    img.src = '/images/closed-invite.png'
+    return () => {
+      for (const id of timers.current) window.clearTimeout(id)
+      timers.current = []
+    }
+  }, [])
 
   const handleOpen = useCallback(() => {
-    if (opening) return
-    setOpening(true)
-    const delay = reduced ? 120 : 1100
-    window.setTimeout(() => onOpen(), delay)
-  }, [onOpen, opening, reduced])
+    if (phase !== 'closed' || started.current) return
+    started.current = true
+    onRevealStart()
+
+    if (reduced) {
+      onDissolveStart()
+      setPhase('gone')
+      onOpened()
+      return
+    }
+
+    setPhase('ignite')
+    timers.current = [
+      window.setTimeout(() => setPhase('seamGlow'), TIMING.seamGlow),
+      window.setTimeout(() => setPhase('lifting'), TIMING.lifting),
+      window.setTimeout(() => {
+        setPhase('dissolve')
+        onDissolveStart()
+      }, TIMING.dissolve),
+      window.setTimeout(() => {
+        setPhase('gone')
+        onOpened()
+      }, TIMING.done),
+    ]
+  }, [phase, reduced, onRevealStart, onDissolveStart, onOpened])
+
+  if (phase === 'gone') return null
+
+  const opening = phase !== 'closed'
+  const glowing = phase === 'seamGlow' || phase === 'lifting' || phase === 'dissolve'
+  const lifting = phase === 'lifting' || phase === 'dissolve'
+  const dissolving = phase === 'dissolve'
+
+  const flapRotateX =
+    phase === 'dissolve' ? 118 : phase === 'lifting' ? 78 : phase === 'seamGlow' ? 8 : 0
+  const flapDuration =
+    phase === 'dissolve' ? 1.15 : phase === 'lifting' ? 2.15 : phase === 'seamGlow' ? 1.05 : 0.4
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-4 sm:px-5"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="gate-title"
-      initial={{ opacity: 1 }}
-      exit={{
-        opacity: 0,
-        filter: 'blur(12px)',
-        scale: 1.06,
-        transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
-      }}
-    >
-      <div className="absolute inset-0 bg-[#f6f0e4]" aria-hidden />
-      <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(167,201,154,0.42),transparent_55%),radial-gradient(ellipse_at_80%_88%,rgba(212,163,115,0.22),transparent_45%)]"
-        aria-hidden
-      />
+    <AnimatePresence>
+      <motion.div
+        key="gate"
+        className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-3 sm:px-5"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-title"
+        initial={{ opacity: 1 }}
+        animate={{ opacity: dissolving ? 0 : 1 }}
+        transition={{ duration: dissolving ? 1.08 : 0.2, ease: EASE_OUT }}
+      >
+        <div className="absolute inset-0 bg-[#f7f3ea]" aria-hidden />
+        <div
+          className="absolute inset-0"
+          aria-hidden
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 60% at 50% 42%, rgba(255,252,244,0.85), transparent 72%)',
+          }}
+        />
 
-      <motion.img
-        src="/images/openmoji/butterfly.svg"
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute left-[8%] top-[12%] w-9 sm:left-[12%] sm:w-12"
-        animate={opening || reduced ? undefined : { y: [0, -10, 0], rotate: [-8, 8, -8] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.img
-        src="/images/openmoji/parrot.svg"
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute right-[7%] top-[13%] w-10 sm:right-[11%] sm:w-14"
-        animate={opening || reduced ? undefined : { y: [0, -8, 0], rotate: [5, -5, 5] }}
-        transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      <div className="relative z-10 w-full max-w-[360px] sm:max-w-[400px]" style={{ perspective: 1400 }}>
         <motion.button
           type="button"
           onClick={handleOpen}
           disabled={opening}
-          initial={{ opacity: 0, y: 28 }}
+          aria-label="Open invitation"
+          aria-describedby="gate-hint"
+          className="relative w-full max-w-[min(94vw,560px)] border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3d6b4f] disabled:cursor-default"
+          style={{
+            perspective: 'clamp(900px, 160dvh, 1600px)',
+            perspectiveOrigin: '50% 42%',
+            pointerEvents: phase === 'closed' ? 'auto' : 'none',
+          }}
+          initial={{ opacity: 0, y: 22, scale: 0.97 }}
           animate={
-            opening
-              ? {
-                  opacity: 0,
-                  scale: 1.12,
-                  y: -18,
-                  rotateX: -6,
-                  filter: 'blur(6px)',
-                }
-              : { opacity: 1, y: 0, scale: 1, rotateX: 0, filter: 'blur(0px)' }
+            dissolving
+              ? { opacity: 0, scale: 1.12, y: -28, filter: 'blur(10px)' }
+              : lifting
+                ? { opacity: 1, scale: 1.04, y: -8, filter: 'blur(0px)' }
+                : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
           }
           transition={
-            opening
-              ? { duration: 1.05, ease: [0.22, 1, 0.36, 1], delay: 0.35 }
-              : { duration: 0.7, delay: 0.12 }
+            dissolving
+              ? { duration: 1.05, ease: EASE_OUT }
+              : lifting
+                ? { duration: 2.1, ease: EASE_OUT }
+                : { duration: 0.7, delay: 0.08, ease: EASE_OUT }
           }
-          whileHover={opening ? undefined : { scale: 1.015, y: -2 }}
-          whileTap={opening ? undefined : { scale: 0.985 }}
-          className="group relative w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3d6b4f] disabled:cursor-default"
-          aria-describedby="gate-hint"
-          style={{ transformStyle: 'preserve-3d' }}
+          whileHover={opening ? undefined : { scale: 1.012, y: -2 }}
+          whileTap={opening ? undefined : { scale: 0.988 }}
         >
-          <div className="relative overflow-hidden rounded-[1.35rem] border border-[#e8dfd0] bg-[#fffaf3] shadow-[0_30px_70px_-28px_rgba(60,40,20,0.42)]">
-            {/* Envelope flap */}
-            <motion.div
-              className="relative z-20 origin-top overflow-hidden"
-              aria-hidden
-              animate={
-                opening && !reduced
-                  ? { rotateX: -158, opacity: 0.55 }
-                  : { rotateX: 0, opacity: 1 }
-              }
-              transition={{ duration: 0.85, ease: [0.33, 1, 0.4, 1] }}
-              style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
-            >
-              <div className="relative h-[5.75rem] bg-gradient-to-b from-[#f7f1e7] to-[#ebe1d2] sm:h-[6.5rem]">
+          <div className="relative w-full" style={{ transformStyle: 'preserve-3d' }}>
+            {/* Main closed artwork */}
+            <div className="relative overflow-hidden rounded-[0.35rem]">
+              <img
+                src="/images/closed-invite.png"
+                alt="Safari invitation envelope with jungle friends"
+                className="block h-auto w-full select-none"
+                draggable={false}
+              />
+
+              {/* Cover painted flap on the base so the 3D flap can lift away */}
+              <motion.div
+                className="pointer-events-none absolute inset-x-[10%] top-[25%] z-10 h-[36%]"
+                aria-hidden
+                initial={{ opacity: 0 }}
+                animate={{ opacity: lifting ? 1 : glowing ? 0.45 : 0 }}
+                transition={{ duration: 0.85, ease: EASE_OUT }}
+                style={{
+                  clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                  background:
+                    'radial-gradient(ellipse at 50% 18%, #fff8e0 0%, #f3c56a 38%, #c8843a 70%, #8a5424 100%)',
+                  boxShadow: 'inset 0 8px 18px rgba(255,248,220,0.45)',
+                }}
+              />
+
+              {/* Soft cavity bloom around the open mouth */}
+              <motion.div
+                className="pointer-events-none absolute inset-[16%_8%_24%] z-[11] rounded-sm"
+                aria-hidden
+                initial={{ opacity: 0 }}
+                animate={{
+                  opacity: lifting ? 0.7 : glowing ? 0.25 : 0,
+                }}
+                transition={{ duration: 1.2, ease: EASE_OUT }}
+                style={{
+                  background:
+                    'radial-gradient(ellipse at 50% 40%, rgba(255,250,230,0.9) 0%, rgba(245,186,90,0.35) 45%, transparent 75%)',
+                }}
+              />
+
+              {/* 3D flap — clipped V matching the painted flap region */}
+              <motion.div
+                className="pointer-events-none absolute inset-x-[10%] top-[25%] z-20 h-[36%] overflow-visible"
+                aria-hidden
+                style={{
+                  transformOrigin: '50% 0%',
+                  transformStyle: 'preserve-3d',
+                  willChange: 'transform',
+                }}
+                initial={{ rotateX: 0 }}
+                animate={{ rotateX: flapRotateX }}
+                transition={{ duration: flapDuration, ease: dissolving ? 'easeOut' : EASE_LIFT }}
+              >
                 <div
                   className="absolute inset-0"
                   style={{
-                    clipPath: 'polygon(0 0, 50% 100%, 100% 0)',
-                    background: 'linear-gradient(180deg, #fffaf3 0%, #f0e6d4 100%)',
-                    borderBottom: '1px solid #e0d4c2',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                  }}
+                >
+                  <img
+                    src="/images/closed-invite.png"
+                    alt=""
+                    className="pointer-events-none absolute left-[-11.1%] top-[-69.4%] h-[278%] w-[122.2%] max-w-none select-none"
+                    draggable={false}
+                    aria-hidden
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(255,252,245,0.18) 0%, rgba(255,248,236,0.06) 50%, rgba(60,40,20,0.1) 100%)',
+                    }}
+                  />
+                </div>
+
+                {/* Flap underside when open */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    transform: 'rotateX(180deg)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    background:
+                      'linear-gradient(180deg, #f3ebe0 0%, #e8dccb 50%, #d9c9b4 100%)',
                   }}
                 />
-                <p className="absolute inset-x-0 top-[30%] text-center font-[family-name:var(--font-script)] text-[1.7rem] text-[#3d2c1e] sm:text-[1.95rem]">
-                  You&apos;re Invited!
-                </p>
-              </div>
-            </motion.div>
+              </motion.div>
 
-            {/* Animal strip — front of the card */}
-            <motion.div
-              className="relative z-10 -mt-1 border-y border-[#efe6d8] bg-white px-2.5 py-3 sm:px-3 sm:py-3.5"
-              animate={
-                opening && !reduced
-                  ? { y: [0, 6, -4], scale: [1, 1.02, 1.04] }
-                  : { y: 0, scale: 1 }
-              }
-              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <img
-                src="/images/invite-animals.png"
-                alt="Jungle friends: cat, lynx, kangaroo with joey, crocodile, zebra, and gorilla"
-                className="mx-auto h-auto w-full max-w-full object-contain object-center"
-                draggable={false}
-              />
-            </motion.div>
-
-            <div className="relative flex flex-col items-center px-6 pb-8 pt-4 text-center sm:pb-9 sm:pt-5">
-              <h1
-                id="gate-title"
-                className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,7.5vw,2.35rem)] font-semibold leading-[1.05] text-[#2c2118]"
+              {/* Soft mint glow over the painted wax seal (no letter overlay) */}
+              <motion.div
+                className="pointer-events-none absolute left-1/2 top-[52%] z-30 -translate-x-1/2"
+                aria-hidden
+                animate={
+                  dissolving
+                    ? { opacity: 0, scale: 1.55, y: -22 }
+                    : lifting
+                      ? { opacity: 0.2, scale: 1.25, y: -12 }
+                      : glowing
+                        ? { opacity: [0.55, 0.95, 0.55], scale: [1, 1.12, 1], y: 0 }
+                        : phase === 'ignite'
+                          ? { opacity: [0.4, 1, 0.7], scale: [0.92, 1.08, 1], y: 0 }
+                          : { opacity: 0, scale: 1, y: 0 }
+                }
+                transition={
+                  glowing && !lifting
+                    ? { duration: 1.1, repeat: 1, ease: 'easeInOut' }
+                    : { duration: lifting ? 1.5 : 0.45, ease: EASE_OUT }
+                }
               >
-                {EVENT.name}
-              </h1>
-              <p className="mt-2 text-sm text-[#6b5848]">A wild little jungle celebration</p>
-              <p id="gate-hint" className="mt-3 text-sm font-medium text-[#8a6a4a]">
-                {opening ? 'Opening…' : 'Tap to open'}
-              </p>
-              <span className="mt-4 inline-flex h-11 items-center rounded-full bg-[#3d9b6a] px-6 text-sm font-semibold text-[#fffaf3] shadow-[0_8px_24px_rgba(61,155,106,0.3)] transition group-hover:bg-[#348a5c] group-disabled:opacity-90">
-                Open the invitation
-              </span>
+                <div
+                  className="h-[clamp(2.8rem,8.5vw,3.6rem)] w-[clamp(2.8rem,8.5vw,3.6rem)]"
+                  style={{
+                    borderRadius: '58% 42% 55% 45% / 52% 48% 55% 45%',
+                    background:
+                      'radial-gradient(circle at 50% 50%, rgba(200,232,212,0.85) 0%, rgba(157,207,176,0.35) 48%, transparent 72%)',
+                    boxShadow: '0 0 28px 10px rgba(157,207,176,0.45)',
+                  }}
+                />
+              </motion.div>
             </div>
+
+            <div
+              className="pointer-events-none absolute inset-x-[12%] -bottom-4 h-7 rounded-[100%] bg-[#3c2814]/16 blur-xl"
+              aria-hidden
+            />
           </div>
 
-          <div
-            className="pointer-events-none absolute inset-x-10 -bottom-5 h-8 rounded-[100%] bg-[#3c2814]/16 blur-xl"
-            aria-hidden
-          />
+          <h1 id="gate-title" className="sr-only">
+            You&apos;re invited — Rishav Sahasrapad
+          </h1>
         </motion.button>
-      </div>
-    </motion.div>
+
+        <p id="gate-hint" className="sr-only">
+          {opening ? 'Opening the invitation' : 'Click the envelope to open'}
+        </p>
+      </motion.div>
+    </AnimatePresence>
   )
 }

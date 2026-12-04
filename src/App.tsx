@@ -8,8 +8,10 @@ import { JungleHero } from '@/components/ui/JungleHero'
 import { SoundGate } from '@/components/SoundGate'
 import { SoundToggle } from '@/components/SoundToggle'
 
+type RevealPhase = 'closed' | 'opening' | 'revealing' | 'open'
+
 export default function App() {
-  const [opened, setOpened] = useState(false)
+  const [phase, setPhase] = useState<RevealPhase>('closed')
   const [soundOn, setSoundOn] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -40,11 +42,19 @@ export default function App() {
     setSoundOn(false)
   }, [])
 
-  const openInvite = useCallback(async () => {
-    setOpened(true)
+  const onRevealStart = useCallback(() => {
+    setPhase('opening')
     document.body.classList.remove('is-locked')
-    await playSound()
+    void playSound()
   }, [playSound])
+
+  const onDissolveStart = useCallback(() => {
+    setPhase('revealing')
+  }, [])
+
+  const onOpened = useCallback(() => {
+    setPhase('open')
+  }, [])
 
   const toggleSound = useCallback(() => {
     if (soundOn) pauseSound()
@@ -55,19 +65,33 @@ export default function App() {
     document.getElementById('details')?.scrollIntoView({ behavior: 'smooth' })
   }
 
+  const showInside = phase !== 'closed'
+  const showGate = phase !== 'open'
+
   return (
     <div className="relative min-h-svh bg-[#f6f0e4] text-[#2c2118]">
-      <AnimatePresence mode="wait">
-        {!opened && <SoundGate key="gate" onOpen={() => void openInvite()} />}
+      <AnimatePresence>
+        {showGate && (
+          <SoundGate
+            key="gate"
+            onRevealStart={onRevealStart}
+            onDissolveStart={onDissolveStart}
+            onOpened={onOpened}
+          />
+        )}
       </AnimatePresence>
 
       <AnimatePresence>
-        {opened && (
+        {showInside && (
           <motion.div
             key="inside"
-            initial={{ opacity: 0, scale: 0.97, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }}
+            animate={{
+              opacity: phase === 'opening' ? 0.55 : 1,
+              scale: phase === 'opening' ? 0.97 : 1,
+              filter: phase === 'opening' ? 'blur(4px)' : 'blur(0px)',
+            }}
+            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
           >
             <LeafDrift />
 
@@ -87,7 +111,9 @@ export default function App() {
               With warm wishes · 15 December 2026
             </footer>
 
-            <SoundToggle soundOn={soundOn} onToggle={toggleSound} />
+            {(phase === 'revealing' || phase === 'open') && (
+              <SoundToggle soundOn={soundOn} onToggle={toggleSound} />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
