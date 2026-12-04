@@ -1,6 +1,6 @@
 /**
- * Inside invitation hero — cream Wild One stage with open envelope
- * and the provided transparent animal strip artwork.
+ * Inside invitation hero — Pinterest-inspired watercolor jungle / Wild One card.
+ * Leafy framed cream invite with the transparent animal group artwork.
  */
 import { motion, useReducedMotion } from 'framer-motion'
 import { EVENT } from '@/data/event'
@@ -11,129 +11,181 @@ type JungleHeroProps = {
 
 const INVITE_ANIMALS_SRC = '/images/invite-animals.png'
 const INVITE_ANIMALS_ALT =
-  'Jungle friends: cat, lynx, kangaroo with joey, crocodile, zebra, and gorilla'
+  'Jungle friends: rabbit, giraffe, squirrel, tiger, husky, penguin, bear, and turtle'
+
+/** Soft watercolor-style tropical leaves for card framing */
+function LeafCluster({ className, flip }: { className?: string; flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 160 140"
+      className={className}
+      aria-hidden
+      style={flip ? { transform: 'scaleX(-1)' } : undefined}
+    >
+      {/* Monstera-ish */}
+      <path
+        d="M78 18c-6 22-28 34-48 38 14 8 28 28 30 48 18-16 40-18 58-8-4-22 4-44 22-58-22 2-44-4-62-20z"
+        fill="#5f8f5a"
+        opacity="0.88"
+      />
+      <path
+        d="M72 28c-2 10-12 18-22 22 8 4 14 14 16 24 8-8 18-10 28-6-2-10 0-22 10-30-14 2-26-2-32-10z"
+        fill="#7bab6e"
+        opacity="0.75"
+      />
+      {/* Palm frond */}
+      <path
+        d="M118 22c-18 10-34 28-40 48 16-6 34-8 52-2-8-16-10-32-12-46z"
+        fill="#4a7a48"
+        opacity="0.82"
+      />
+      <path
+        d="M108 36c-12 8-22 20-26 34 12-4 24-4 36 0-6-12-8-24-10-34z"
+        fill="#6d9a62"
+        opacity="0.7"
+      />
+      {/* Fern tip */}
+      <path
+        d="M42 72c8 14 10 30 6 46 14-10 20-26 18-42-8 2-16-2-24-4z"
+        fill="#3f6b3e"
+        opacity="0.78"
+      />
+      <ellipse cx="96" cy="96" rx="10" ry="16" fill="#8fbf7a" opacity="0.55" transform="rotate(-28 96 96)" />
+    </svg>
+  )
+}
 
 export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
   const reduced = !!useReducedMotion()
 
   return (
-    <section className="relative isolate flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-14">
+    <section className="relative isolate flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-12">
+      {/* Soft jungle wash behind the card */}
       <div className="absolute inset-0 -z-10" aria-hidden>
-        <div className="absolute inset-0 bg-[#f6f0e4]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(167,201,154,0.35),transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_90%,rgba(212,163,115,0.18),transparent_45%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_70%,rgba(125,206,160,0.16),transparent_40%)]" />
+        <div className="absolute inset-0 bg-[#efe6d4]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_12%,rgba(143,191,122,0.38),transparent_52%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_88%,rgba(196,154,108,0.22),transparent_42%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_12%_72%,rgba(95,143,90,0.2),transparent_40%)]" />
+        <div
+          className="absolute inset-0 opacity-[0.35]"
+          style={{
+            backgroundImage:
+              'url("data:image/svg+xml,%3Csvg viewBox=%270 0 200 200%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%270.08%27/%3E%3C/svg%3E")',
+          }}
+        />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[420px] flex-col items-center sm:max-w-[460px]">
+      <div className="relative z-10 mx-auto flex w-full max-w-[440px] flex-col items-center sm:max-w-[480px]">
         <motion.div
           className="relative w-full"
-          style={{ perspective: 1200 }}
           initial={reduced ? false : { opacity: 0, y: 36, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="relative" style={{ transformStyle: 'preserve-3d' }}>
+          {/* Outer leaf frame peeks */}
+          <LeafCluster className="pointer-events-none absolute -left-6 -top-8 z-30 h-[7.5rem] w-[8.5rem] sm:-left-8 sm:-top-10 sm:h-[8.5rem] sm:w-[9.5rem]" />
+          <LeafCluster
+            flip
+            className="pointer-events-none absolute -right-6 -top-8 z-30 h-[7.5rem] w-[8.5rem] sm:-right-8 sm:-top-10 sm:h-[8.5rem] sm:w-[9.5rem]"
+          />
+          <LeafCluster className="pointer-events-none absolute -bottom-10 -left-5 z-30 h-[6.5rem] w-[7.5rem] rotate-180 opacity-90 sm:-bottom-12 sm:-left-7" />
+          <LeafCluster
+            flip
+            className="pointer-events-none absolute -bottom-10 -right-5 z-30 h-[6.5rem] w-[7.5rem] rotate-180 opacity-90 sm:-bottom-12 sm:-right-7"
+          />
+
+          <div
+            className="relative overflow-hidden rounded-[1.4rem]"
+            style={{
+              background:
+                'linear-gradient(168deg, #fffef9 0%, #faf3e6 42%, #f3e8d6 100%)',
+              border: '1.5px solid rgba(140, 118, 82, 0.32)',
+              boxShadow:
+                '0 28px 56px -18px rgba(60,40,20,0.32), 0 10px 22px -10px rgba(60,40,20,0.18), inset 0 1px 0 rgba(255,255,255,0.85)',
+            }}
+          >
+            {/* Soft gold-inner frame like Pinterest safari cards */}
             <div
-              className="relative overflow-hidden rounded-b-[1.35rem] rounded-t-[0.35rem]"
-              style={{
-                background: 'linear-gradient(165deg, #fffefb 0%, #faf4eb 50%, #f3ebe0 100%)',
-                border: '1.5px solid rgba(180, 150, 110, 0.38)',
-                boxShadow:
-                  '0 28px 60px -20px rgba(60,40,20,0.38), 0 10px 24px -12px rgba(60,40,20,0.22), inset 0 1px 0 rgba(255,255,255,0.75)',
-              }}
-            >
-              <div
-                className="pointer-events-none absolute -top-[1px] left-0 right-0 z-0 origin-top"
-                style={{
-                  height: '38%',
-                  clipPath: 'polygon(0 0, 50% 78%, 100% 0)',
-                  background: 'linear-gradient(180deg, #f3ebe0 0%, #ebe1d2 100%)',
-                  transform: 'rotateX(180deg) translateZ(-1px)',
-                  opacity: 0.55,
-                  boxShadow: '0 8px 18px rgba(60,40,20,0.12)',
-                }}
-                aria-hidden
-              />
-
-              <div className="relative z-10 flex flex-col items-center px-5 pb-8 pt-10 text-center sm:px-8 sm:pb-10 sm:pt-12">
-                <p className="font-[family-name:var(--font-script)] text-[1.85rem] leading-none text-[#3d2c1e] sm:text-[2.15rem]">
-                  You&apos;re Invited!
-                </p>
-
-                <div
-                  className="mt-4 h-px w-16 bg-gradient-to-r from-transparent via-[#a7c99a] to-transparent"
-                  aria-hidden
-                />
-
-                <motion.div
-                  className="relative mt-5 w-full px-0.5"
-                  initial={reduced ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.6 }}
-                >
-                  <img
-                    src={INVITE_ANIMALS_SRC}
-                    alt={INVITE_ANIMALS_ALT}
-                    className="mx-auto h-auto w-full object-contain drop-shadow-[0_10px_18px_rgba(60,40,20,0.18)]"
-                    draggable={false}
-                  />
-                </motion.div>
-
-                <h1 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(2rem,9vw,2.85rem)] font-semibold leading-[1.05] tracking-tight text-[#2c2118]">
-                  {EVENT.name}
-                </h1>
-
-                <p className="mt-3 max-w-[19rem] text-sm leading-relaxed text-[#6b5848] sm:text-base">
-                  A wild little jungle celebration for our little explorer
-                </p>
-
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={onScrollToDetails}
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-[#3d9b6a] px-6 text-sm font-semibold text-[#fffaf3] shadow-[0_10px_28px_rgba(61,155,106,0.35)] transition hover:bg-[#348a5c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2c2118]"
-                  >
-                    See the details
-                    <span className="inline-block animate-bounce text-base leading-none" aria-hidden>
-                      ↓
-                    </span>
-                  </button>
-                  <a
-                    href={EVENT.directions}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center rounded-full border border-[#d4c4a8] bg-white/70 px-5 text-sm font-semibold text-[#3d2c1e] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2c2118]"
-                  >
-                    Directions
-                  </a>
-                </div>
-              </div>
-
-              <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#efe6d8]/90 to-transparent"
-                aria-hidden
-              />
-            </div>
-
-            <div
-              className="pointer-events-none absolute inset-x-8 -bottom-5 h-8 rounded-[100%] bg-[#3c2814]/22 blur-xl"
+              className="pointer-events-none absolute inset-[10px] rounded-[1.05rem] border border-[rgba(196,164,90,0.45)] sm:inset-[12px]"
               aria-hidden
             />
-          </div>
-        </motion.div>
+            <div
+              className="pointer-events-none absolute inset-[14px] rounded-[0.9rem] border border-dashed border-[rgba(95,143,90,0.28)] sm:inset-[16px]"
+              aria-hidden
+            />
 
-        <motion.div
-          className="mt-10 flex items-center gap-2 rounded-lg border border-[#d4c4a8] bg-[#f0e6d4] px-3 py-1.5 shadow-sm"
-          initial={reduced ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, duration: 0.5 }}
-          aria-hidden
-        >
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#6b5848]">Safari</span>
-          <span className="text-[#3d9b6a]" aria-hidden>
-            →
-          </span>
+            {/* Corner leaf wash inside card */}
+            <div
+              className="pointer-events-none absolute -left-8 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(95,143,90,0.22),transparent_68%)]"
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(95,143,90,0.2),transparent_68%)]"
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute -bottom-6 left-1/2 h-28 w-[90%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse,rgba(143,191,122,0.2),transparent_70%)]"
+              aria-hidden
+            />
+
+            <div className="relative z-10 flex flex-col items-center px-6 pb-14 pt-11 text-center sm:px-9 sm:pb-16 sm:pt-12">
+              <p className="font-[family-name:var(--font-script)] text-[1.95rem] leading-none text-[#3f6b3e] sm:text-[2.25rem]">
+                You&apos;re Invited!
+              </p>
+
+              <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.28em] text-[#8c643c]/90">
+                A wild little celebration
+              </p>
+
+              <div
+                className="mt-4 flex items-center gap-2"
+                aria-hidden
+              >
+                <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#5f8f5a]/70" />
+                <span className="inline-block h-1.5 w-1.5 rotate-45 bg-[#c4a45a]" />
+                <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#5f8f5a]/70" />
+              </div>
+
+              <motion.div
+                className="relative mt-5 w-full px-1"
+                initial={reduced ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.18, duration: 0.55 }}
+              >
+                <img
+                  src={INVITE_ANIMALS_SRC}
+                  alt={INVITE_ANIMALS_ALT}
+                  className="mx-auto h-auto w-full max-w-[380px] object-contain drop-shadow-[0_12px_20px_rgba(60,40,20,0.16)]"
+                  draggable={false}
+                />
+              </motion.div>
+
+              <h1 className="mt-4 font-[family-name:var(--font-display)] text-[clamp(2.05rem,9.2vw,2.95rem)] font-semibold leading-[1.05] tracking-tight text-[#2c2118]">
+                {EVENT.name}
+              </h1>
+
+              <p className="mt-3 max-w-[18.5rem] text-sm leading-relaxed text-[#6b5848] sm:text-[0.95rem]">
+                {EVENT.tagline}
+              </p>
+
+              <button
+                type="button"
+                onClick={onScrollToDetails}
+                className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-[#3f6b3e] px-7 text-sm font-semibold text-[#fffaf3] shadow-[0_10px_26px_rgba(63,107,62,0.32)] transition hover:bg-[#355a34] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2c2118]"
+              >
+                See the details
+                <span className="inline-block animate-bounce text-base leading-none" aria-hidden>
+                  ↓
+                </span>
+              </button>
+            </div>
+
+          </div>
+
+          <div
+            className="pointer-events-none absolute inset-x-10 -bottom-5 h-8 rounded-[100%] bg-[#3c2814]/18 blur-xl"
+            aria-hidden
+          />
         </motion.div>
       </div>
     </section>
