@@ -10,6 +10,9 @@
   --color-mint: #7dcea0;
   --color-sun: #f0c14b;
   --color-cream: #fff8e7;
+  --color-sand: #f6f0e4;
+  --color-ink: #2c2118;
+  --color-seal: #9dcfb0;
 }
 
 html, body, #root {
@@ -19,8 +22,8 @@ html, body, #root {
 body {
   margin: 0;
   font-family: var(--font-body);
-  background: var(--color-canopy);
-  color: var(--color-cream);
+  background: var(--color-sand);
+  color: var(--color-ink);
   overflow-x: hidden;
 }
 

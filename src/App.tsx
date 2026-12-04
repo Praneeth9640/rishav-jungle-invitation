@@ -56,31 +56,29 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-svh bg-[#05160e] text-[#fff8e7]">
+    <div className="relative min-h-svh bg-[#f6f0e4] text-[#2c2118]">
       <AnimatePresence mode="wait">
         {!opened && <SoundGate key="gate" onOpen={() => void openInvite()} />}
       </AnimatePresence>
 
       {opened && (
         <>
-          <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden>
-            <div
-              className="absolute inset-0 bg-cover bg-[center_40%] opacity-40"
-              style={{ backgroundImage: "url('/images/jungle-canopy.jpg')" }}
-            />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,#05160ef5_0%,#0a2418f2_45%,#05160e_100%)]" />
-          </div>
-
-          <Fireflies />
           <LeafDrift />
 
           <main className="relative z-10">
             <JungleHero onScrollToDetails={scrollToDetails} />
-            <AnimalMoments />
-            <EventDetails />
+
+            {/* Soft transition into deeper jungle sections */}
+            <div className="relative bg-gradient-to-b from-[#f6f0e4] via-[#1a3a2a] to-[#05160e] text-[#fff8e7]">
+              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+                <Fireflies />
+              </div>
+              <AnimalMoments />
+              <EventDetails />
+            </div>
           </main>
 
-          <footer className="relative z-10 px-5 pb-20 pt-6 text-center text-sm text-[#7dcea0]/80">
+          <footer className="relative z-10 bg-[#05160e] px-5 pb-20 pt-6 text-center text-sm text-[#7dcea0]/80">
             With warm wishes · 15 December 2026
           </footer>
 
