@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", "Nunito", sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --color-canopy: #05160e;
+  --color-moss: #0a2418;
+  --color-leaf: #3d9b6a;
+  --color-mint: #7dcea0;
+  --color-sun: #f0c14b;
+  --color-cream: #fff8e7;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--color-canopy);
+  color: var(--color-cream);
+  overflow-x: hidden;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+/* Leaf drift */
+@keyframes leaf-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--leaf-rotate, 0deg));
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(40px, 110vh, 0) rotate(calc(var(--leaf-rotate, 0deg) + 120deg));
+    opacity: 0;
+  }
+}
+
+.leaf-drift__item {
+  animation-name: leaf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Fireflies */
+@keyframes firefly-pulse {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.7) translateY(0);
+    box-shadow: 0 0 4px 1px rgba(240, 193, 75, 0.25);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25) translateY(-6px);
+    box-shadow: 0 0 12px 3px rgba(240, 193, 75, 0.55);
+  }
+}
+
+.fireflies__dot {
+  animation-name: firefly-pulse;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .leaf-drift,
+  .fireflies {
+    display: none;
+  }
+}
