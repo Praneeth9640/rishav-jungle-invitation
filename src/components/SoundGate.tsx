@@ -1,6 +1,6 @@
 /**
  * Closed-envelope gate matching the Wild One reel model:
- * cream stage, sealed white envelope, mint wax seal, peek of animals.
+ * cream stage, sealed white envelope, peek of animals.
  */
 import { motion } from 'framer-motion'
 import { EVENT } from '@/data/event'
@@ -103,25 +103,13 @@ export function SoundGate({ onOpen }: SoundGateProps) {
                 {EVENT.name}
               </h1>
               <p id="gate-hint" className="mt-3 text-sm text-[#6b5848]">
-                Tap the seal to open
+                Tap to open
               </p>
               <span className="mt-5 inline-flex h-11 items-center rounded-full bg-[#3d9b6a] px-6 text-sm font-semibold text-[#fffaf3] shadow-[0_8px_24px_rgba(61,155,106,0.3)] transition group-hover:bg-[#348a5c]">
                 Open the invitation
               </span>
             </div>
           </div>
-
-          {/* Mint wax seal CTA */}
-          <motion.span
-            className="absolute left-1/2 top-[6.6rem] z-30 flex h-[4.5rem] w-[4.5rem] -translate-x-1/2 items-center justify-center rounded-full bg-[#9dcfb0] shadow-[0_12px_28px_rgba(60,40,20,0.28)] ring-[5px] ring-[#fffaf3] sm:top-[7.4rem] sm:h-[5rem] sm:w-[5rem]"
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-            aria-hidden
-          >
-            <span className="font-[family-name:var(--font-script)] text-[1.7rem] leading-none text-[#2f5a40] sm:text-3xl">
-              R
-            </span>
-          </motion.span>
         </motion.button>
       </div>
     </motion.div>

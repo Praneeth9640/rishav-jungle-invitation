@@ -1,6 +1,6 @@
 /**
  * Hero modeled on xtine.digitals Wild One reel (DeqwBixBo1W):
- * soft cream stage, open white envelope, mint wax seal,
+ * soft cream stage, open white envelope,
  * watercolor-style animals peeking from the flap, name on the letter.
  */
 import { motion, useReducedMotion } from 'framer-motion'
@@ -173,19 +173,6 @@ export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
                 aria-hidden
               />
             </div>
-
-            {/* Mint wax seal — reel signature */}
-            <motion.div
-              className="absolute -right-1 top-[38%] z-30 flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#9dcfb0] shadow-[0_10px_24px_rgba(60,40,20,0.22)] ring-4 ring-[#fffaf3] sm:-right-3 sm:h-[4.75rem] sm:w-[4.75rem]"
-              initial={reduced ? false : { scale: 0, rotate: -20 }}
-              animate={{ scale: 1, rotate: 8 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.45 }}
-              aria-hidden
-            >
-              <span className="font-[family-name:var(--font-script)] text-2xl leading-none text-[#2f5a40] sm:text-[1.65rem]">
-                R
-              </span>
-            </motion.div>
 
             {/* Soft ground shadow */}
             <div
