@@ -105,10 +105,6 @@ export default function App() {
               </div>
             </main>
 
-            <footer className="relative z-10 bg-[#05160e] px-5 pb-20 pt-6 text-center text-sm text-[#7dcea0]/80">
-              With warm wishes · 15 December 2026
-            </footer>
-
             {(phase === 'revealing' || phase === 'open') && (
               <SoundToggle soundOn={soundOn} onToggle={toggleSound} />
             )}
