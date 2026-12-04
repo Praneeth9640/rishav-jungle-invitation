@@ -6,7 +6,7 @@ export const EVENT = {
   directions:
     'https://www.google.com/maps/dir/?api=1&destination=Vididillu%20function%20hall%2C%20Rajahmundry',
   hosts: 'Poripireddy Tagore & Sridevi',
-  tagline: 'A jungle party adventure awaits in Rajahmundry!',
+  tagline: 'A wild little jungle celebration for our little explorer',
 } as const
 
 export const ANIMAL_PHOTOS = [

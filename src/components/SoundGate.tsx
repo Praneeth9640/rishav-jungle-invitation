@@ -28,12 +28,13 @@ const CINEMATIC_OUT_MS = 1400
 const EASE_CSS = [0.25, 0.1, 0.25, 1] as const
 const EASE_LIFT = [0.3, 0.06, 0.24, 1] as const
 
+/** Soft photo peeks — watercolor-safari feel, not emoji stickers */
 const PEEK_ANIMALS = [
-  { src: '/images/openmoji/elephant.svg', rot: -10, size: 'w-[3.35rem] sm:w-[3.85rem]' },
-  { src: '/images/openmoji/lion.svg', rot: -4, size: 'w-[3.55rem] sm:w-[4.05rem]' },
-  { src: '/images/openmoji/giraffe.svg', rot: 2, size: 'w-[3.7rem] sm:w-[4.2rem]' },
-  { src: '/images/openmoji/monkey.svg', rot: 5, size: 'w-[3.35rem] sm:w-[3.85rem]' },
-  { src: '/images/openmoji/zebra.svg', rot: 11, size: 'w-[3.45rem] sm:w-[3.95rem]' },
+  { src: '/animals/photos/elephant.jpg', alt: 'Elephant', rot: -10, size: 'w-[3.15rem] sm:w-[3.65rem]' },
+  { src: '/animals/photos/lion.jpg', alt: 'Lion', rot: -4, size: 'w-[3.35rem] sm:w-[3.85rem]' },
+  { src: '/animals/photos/giraffe.jpg', alt: 'Giraffe', rot: 2, size: 'w-[3.5rem] sm:w-[4rem]' },
+  { src: '/animals/photos/monkey.jpg', alt: 'Monkey', rot: 5, size: 'w-[3.15rem] sm:w-[3.65rem]' },
+  { src: '/animals/photos/zebra.jpg', alt: 'Zebra', rot: 11, size: 'w-[3.25rem] sm:w-[3.75rem]' },
 ] as const
 
 export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGateProps) {
@@ -67,7 +68,6 @@ export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGat
 
     const outroAt = CINEMATIC_DURATION_MS - CINEMATIC_OUT_LEAD_MS
     timers.current = [
-      // Sacred Garden video beats approximated in HTML
       window.setTimeout(() => setBeat('leak'), 1200),
       window.setTimeout(() => setBeat('lift'), 2400),
       window.setTimeout(() => setBeat('bloom'), 3400),
@@ -97,7 +97,6 @@ export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGat
         aria-modal="true"
         aria-labelledby="gate-title"
       >
-        {/* Closed overlay — Sacred Garden #weiOverlay */}
         <AnimatePresence>
           {showClosed && (
             <motion.div
@@ -128,21 +127,16 @@ export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGat
             >
               <StageWash />
 
-              <motion.img
-                src="/images/openmoji/butterfly.svg"
-                alt=""
-                aria-hidden
-                className="pointer-events-none absolute left-[7%] top-[10%] w-8 opacity-80 sm:left-[12%] sm:w-11"
-                animate={{ y: [0, -10, 0], rotate: [-8, 8, -8] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              <CornerCritter
+                src="/animals/photos/parrot.jpg"
+                className="left-[6%] top-[9%] sm:left-[11%]"
+                delay={0}
               />
-              <motion.img
-                src="/images/openmoji/parrot.svg"
-                alt=""
-                aria-hidden
-                className="pointer-events-none absolute right-[6%] top-[11%] w-9 opacity-85 sm:right-[11%] sm:w-12"
-                animate={{ y: [0, -8, 0], rotate: [5, -5, 5] }}
-                transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+              <CornerCritter
+                src="/animals/photos/tiger.jpg"
+                className="right-[5%] top-[10%] sm:right-[10%]"
+                delay={0.4}
+                flip
               />
 
               <EnvelopeCard idleMotion={phase === 'closed'} />
@@ -173,7 +167,6 @@ export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGat
           )}
         </AnimatePresence>
 
-        {/* Opening cinematic — Sacred Garden #weiVideoWrap */}
         <AnimatePresence>
           {showCinematic && (
             <motion.div
@@ -212,6 +205,117 @@ function StageWash() {
   )
 }
 
+function CornerCritter({
+  src,
+  className,
+  delay = 0,
+  flip = false,
+}: {
+  src: string
+  className: string
+  delay?: number
+  flip?: boolean
+}) {
+  return (
+    <motion.div
+      className={`pointer-events-none absolute z-[5] ${className}`}
+      aria-hidden
+      animate={{ y: [0, -8, 0] }}
+      transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay }}
+    >
+      <div
+        className="relative h-11 w-11 overflow-hidden rounded-full border-[2.5px] border-[#fffaf3] shadow-[0_8px_18px_rgba(60,40,20,0.22)] sm:h-14 sm:w-14"
+        style={{ transform: flip ? 'scaleX(-1)' : undefined }}
+      >
+        <img
+          src={src}
+          alt=""
+          className="h-full w-full object-cover"
+          style={{ filter: 'saturate(0.88) contrast(0.96) brightness(1.04)' }}
+          draggable={false}
+        />
+        <span
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 55%), linear-gradient(180deg, transparent 40%, rgba(212,163,115,0.18) 100%)',
+          }}
+        />
+      </div>
+    </motion.div>
+  )
+}
+
+function PeekPortrait({
+  src,
+  alt,
+  rot,
+  size,
+  index,
+  idleMotion,
+  lifting,
+  blooming,
+}: {
+  src: string
+  alt: string
+  rot: number
+  size: string
+  index: number
+  idleMotion: boolean
+  lifting: boolean
+  blooming: boolean
+}) {
+  return (
+    <motion.div
+      className={`relative -mx-1 ${size}`}
+      style={{
+        rotate: `${rot}deg`,
+        zIndex: index === 1 || index === 2 ? 3 : 1,
+      }}
+      animate={
+        lifting
+          ? { y: -16, opacity: blooming ? 0.35 : 1 }
+          : idleMotion
+            ? { y: [0, -5, 0] }
+            : { y: 0, opacity: 1 }
+      }
+      transition={
+        lifting || blooming
+          ? { duration: 1.1, ease: EASE_CSS }
+          : {
+              duration: 3.1 + index * 0.28,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: index * 0.1,
+            }
+      }
+    >
+      <div
+        className="relative aspect-square overflow-hidden rounded-full border-[2.5px] border-[#fffaf3]"
+        style={{
+          boxShadow:
+            '0 6px 14px rgba(60,40,20,0.28), inset 0 0 0 1px rgba(167,201,154,0.35)',
+        }}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className="h-full w-full object-cover"
+          style={{ filter: 'saturate(0.9) contrast(0.97) brightness(1.03)' }}
+          draggable={false}
+        />
+        <span
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.32), transparent 50%), linear-gradient(165deg, transparent 45%, rgba(167,201,154,0.22) 100%)',
+          }}
+        />
+      </div>
+    </motion.div>
+  )
+}
+
 function EnvelopeCard({
   idleMotion = false,
   beat = 'idle' as CineBeat,
@@ -246,41 +350,68 @@ function EnvelopeCard({
         aria-hidden
       >
         {PEEK_ANIMALS.map((animal, i) => (
-          <motion.img
+          <PeekPortrait
             key={animal.src}
             src={animal.src}
             alt=""
-            className={`-mx-1 drop-shadow-md ${animal.size}`}
-            style={{
-              rotate: `${animal.rot}deg`,
-              zIndex: i === 1 || i === 2 ? 3 : 1,
-            }}
-            animate={
-              lifting
-                ? { y: -16, opacity: blooming ? 0.35 : 1 }
-                : idleMotion
-                  ? { y: [0, -5, 0] }
-                  : { y: 0, opacity: 1 }
-            }
-            transition={
-              lifting || blooming
-                ? { duration: 1.1, ease: EASE_CSS }
-                : {
-                    duration: 3.1 + i * 0.28,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: i * 0.1,
-                  }
-            }
+            rot={animal.rot}
+            size={animal.size}
+            index={i}
+            idleMotion={idleMotion}
+            lifting={lifting}
+            blooming={blooming}
           />
         ))}
       </div>
 
+      {/* Envelope body — stronger contrast vs cream stage */}
       <div
-        className="relative overflow-hidden rounded-[1.15rem] border border-[#ebe3d6] bg-[#fffdf9] shadow-[0_28px_64px_-26px_rgba(60,40,20,0.4)]"
-        style={{ transformStyle: 'preserve-3d' }}
+        className="relative overflow-hidden rounded-[1.15rem]"
+        style={{
+          transformStyle: 'preserve-3d',
+          background: 'linear-gradient(165deg, #fffefb 0%, #f5ebe0 48%, #eadfce 100%)',
+          border: '1.5px solid rgba(180, 150, 110, 0.42)',
+          boxShadow:
+            '0 32px 56px -18px rgba(60,40,20,0.42), 0 14px 28px -12px rgba(60,40,20,0.28), 0 0 0 1px rgba(255,255,255,0.55) inset, 0 1px 0 rgba(255,255,255,0.7) inset',
+        }}
       >
-        <div className="relative h-[13.5rem] bg-gradient-to-b from-[#faf6ef] to-[#f3ebe0] sm:h-[15rem]">
+        <div
+          className="relative h-[13.5rem] sm:h-[15rem]"
+          style={{
+            background:
+              'linear-gradient(180deg, #fbf6ee 0%, #f0e4d4 55%, #e6d7c4 100%)',
+          }}
+        >
+          {/* Side pocket folds for depth */}
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 w-[18%] opacity-70"
+            aria-hidden
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(120,90,55,0.14) 0%, rgba(120,90,55,0.05) 55%, transparent 100%)',
+            }}
+          />
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 w-[18%] opacity-70"
+            aria-hidden
+            style={{
+              background:
+                'linear-gradient(270deg, rgba(120,90,55,0.14) 0%, rgba(120,90,55,0.05) 55%, transparent 100%)',
+            }}
+          />
+
+          {/* Soft V-fold shadow under closed flap */}
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 z-[8] h-[7.25rem] sm:h-[8.1rem]"
+            aria-hidden
+            style={{
+              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+              background:
+                'linear-gradient(180deg, transparent 35%, rgba(90,60,30,0.12) 100%)',
+              boxShadow: '0 10px 24px rgba(60,40,20,0.12)',
+            }}
+          />
+
           <motion.div
             className="pointer-events-none absolute inset-[8%_6%_16%] z-[5] rounded-sm"
             aria-hidden
@@ -328,10 +459,20 @@ function EnvelopeCard({
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
-                background: 'linear-gradient(180deg, #ffffff 0%, #f7f1e8 72%, #efe6d8 100%)',
-                boxShadow: '0 10px 22px rgba(60,40,20,0.08)',
+                background: 'linear-gradient(180deg, #ffffff 0%, #f4ebe0 55%, #e8d9c6 100%)',
+                boxShadow:
+                  '0 12px 28px rgba(60,40,20,0.16), inset 0 -10px 18px rgba(140,100,55,0.1)',
+                borderBottom: '1px solid rgba(160,130,90,0.2)',
               }}
             >
+              {/* Flap crease / fold line */}
+              <div
+                className="absolute inset-x-[8%] top-[62%] h-px"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent, rgba(120,90,55,0.22), transparent)',
+                }}
+              />
               <p className="absolute inset-x-0 top-[32%] text-center font-[family-name:var(--font-script)] text-[1.85rem] leading-none text-[#3d2c1e] sm:top-[34%] sm:text-[2.15rem]">
                 You&apos;re invited
               </p>
@@ -343,12 +484,12 @@ function EnvelopeCard({
                 transform: 'rotateX(180deg)',
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
-                background: 'linear-gradient(180deg, #f3ebe0 0%, #e8dccb 50%, #d9c9b4 100%)',
+                background: 'linear-gradient(180deg, #efe4d4 0%, #e0d0ba 50%, #cbb89e 100%)',
+                boxShadow: 'inset 0 8px 20px rgba(60,40,20,0.18)',
               }}
             />
           </motion.div>
 
-          {/* Mint wax seal — no letter */}
           <motion.div
             className="pointer-events-none absolute left-1/2 top-[6.05rem] z-30 -translate-x-1/2 sm:top-[6.75rem]"
             aria-hidden
@@ -408,20 +549,28 @@ function EnvelopeCard({
               </div>
               <div className="mt-0.5 h-5 w-[3px] rounded-full bg-[#8b5a2b]/70 sm:h-6" />
             </div>
-            <motion.img
-              src="/images/openmoji/tiger.svg"
-              alt=""
+            <motion.div
+              className="mb-0.5"
               aria-hidden
-              className="mb-0.5 w-11 drop-shadow-sm sm:w-12"
               animate={idleMotion ? { y: [0, -4, 0] } : { y: 0 }}
               transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
+            >
+              <div className="h-11 w-11 overflow-hidden rounded-full border-[2.5px] border-[#fffaf3] shadow-[0_6px_12px_rgba(60,40,20,0.25)] sm:h-12 sm:w-12">
+                <img
+                  src="/animals/photos/tiger.jpg"
+                  alt=""
+                  className="h-full w-full object-cover"
+                  style={{ filter: 'saturate(0.9) contrast(0.97)' }}
+                  draggable={false}
+                />
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>
 
       <div
-        className="pointer-events-none absolute inset-x-[12%] -bottom-4 h-7 rounded-[100%] bg-[#3c2814]/16 blur-xl"
+        className="pointer-events-none absolute inset-x-[8%] -bottom-5 h-9 rounded-[100%] bg-[#3c2814]/28 blur-2xl"
         aria-hidden
       />
     </motion.div>

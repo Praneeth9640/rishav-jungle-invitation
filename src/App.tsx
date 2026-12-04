@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimalMoments } from '@/components/AnimalMoments'
 import { EventDetails } from '@/components/EventDetails'
 import { Fireflies } from '@/components/Fireflies'
 import { LeafDrift } from '@/components/LeafDrift'
@@ -102,7 +101,6 @@ export default function App() {
                 <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
                   <Fireflies />
                 </div>
-                <AnimalMoments />
                 <EventDetails />
               </div>
             </main>
