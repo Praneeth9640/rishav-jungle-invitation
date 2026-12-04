@@ -1,6 +1,6 @@
 /**
  * Inside invitation hero — cream Wild One stage with open envelope
- * and soft safari photo peeks (watercolor-inspired, not emoji stickers).
+ * and the provided transparent animal strip artwork.
  */
 import { motion, useReducedMotion } from 'framer-motion'
 import { EVENT } from '@/data/event'
@@ -9,14 +9,9 @@ type JungleHeroProps = {
   onScrollToDetails: () => void
 }
 
-const HERO_PEEKS = [
-  { src: '/animals/photos/lion.jpg', label: 'Lion' },
-  { src: '/animals/photos/elephant.jpg', label: 'Elephant' },
-  { src: '/animals/photos/giraffe.jpg', label: 'Giraffe' },
-  { src: '/animals/photos/monkey.jpg', label: 'Monkey' },
-  { src: '/animals/photos/zebra.jpg', label: 'Zebra' },
-  { src: '/animals/photos/parrot.jpg', label: 'Parrot' },
-] as const
+const INVITE_ANIMALS_SRC = '/images/invite-animals.png'
+const INVITE_ANIMALS_ALT =
+  'Jungle friends: cat, lynx, kangaroo with joey, crocodile, zebra, and gorilla'
 
 export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
   const reduced = !!useReducedMotion()
@@ -29,19 +24,6 @@ export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_90%,rgba(212,163,115,0.18),transparent_45%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_70%,rgba(125,206,160,0.16),transparent_40%)]" />
       </div>
-
-      <CornerPeek
-        src="/animals/photos/parrot.jpg"
-        className="left-[7%] top-[9%] sm:left-[13%] sm:top-[11%]"
-        reduced={reduced}
-      />
-      <CornerPeek
-        src="/animals/photos/tiger.jpg"
-        className="right-[6%] top-[8%] sm:right-[12%] sm:top-[10%]"
-        reduced={reduced}
-        delay={0.35}
-        flip
-      />
 
       <div className="relative z-10 mx-auto flex w-full max-w-[420px] flex-col items-center sm:max-w-[460px]">
         <motion.div
@@ -84,46 +66,18 @@ export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
                   aria-hidden
                 />
 
-                {/* Soft safari peeks — watercolor-inspired circles */}
                 <motion.div
-                  className="relative mt-5 w-full overflow-hidden rounded-xl px-2 py-3 sm:px-3 sm:py-3.5"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(245,236,220,0.9) 100%)',
-                    boxShadow: 'inset 0 0 0 1px rgba(200,180,150,0.45)',
-                  }}
+                  className="relative mt-5 w-full px-0.5"
                   initial={reduced ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.6 }}
                 >
-                  <div
-                    className="pointer-events-none absolute inset-x-0 top-0 h-6 opacity-50"
-                    aria-hidden
-                    style={{
-                      background:
-                        'radial-gradient(ellipse at 20% 0%, rgba(125,160,100,0.35), transparent 55%), radial-gradient(ellipse at 80% 0%, rgba(125,160,100,0.28), transparent 50%)',
-                    }}
+                  <img
+                    src={INVITE_ANIMALS_SRC}
+                    alt={INVITE_ANIMALS_ALT}
+                    className="mx-auto h-auto w-full object-contain drop-shadow-[0_10px_18px_rgba(60,40,20,0.18)]"
+                    draggable={false}
                   />
-                  <div className="relative flex items-center justify-center gap-1.5 sm:gap-2">
-                    {HERO_PEEKS.map((animal) => (
-                      <div
-                        key={animal.src}
-                        className="h-11 w-11 overflow-hidden rounded-full border-[2px] border-[#fffaf3] shadow-[0_4px_10px_rgba(60,40,20,0.2)] sm:h-[3.35rem] sm:w-[3.35rem]"
-                        style={{
-                          boxShadow:
-                            '0 4px 10px rgba(60,40,20,0.2), inset 0 0 0 1px rgba(167,201,154,0.3)',
-                        }}
-                      >
-                        <img
-                          src={animal.src}
-                          alt={animal.label}
-                          className="h-full w-full object-cover"
-                          style={{ filter: 'saturate(0.9) contrast(0.97) brightness(1.03)' }}
-                          draggable={false}
-                        />
-                      </div>
-                    ))}
-                  </div>
                 </motion.div>
 
                 <h1 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(2rem,9vw,2.85rem)] font-semibold leading-[1.05] tracking-tight text-[#2c2118]">
@@ -183,41 +137,5 @@ export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
         </motion.div>
       </div>
     </section>
-  )
-}
-
-function CornerPeek({
-  src,
-  className,
-  reduced,
-  delay = 0,
-  flip = false,
-}: {
-  src: string
-  className: string
-  reduced: boolean
-  delay?: number
-  flip?: boolean
-}) {
-  return (
-    <motion.div
-      className={`pointer-events-none absolute ${className}`}
-      aria-hidden
-      animate={reduced ? undefined : { y: [0, -10, 0] }}
-      transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay }}
-    >
-      <div
-        className="h-10 w-10 overflow-hidden rounded-full border-[2.5px] border-[#fffaf3] shadow-[0_8px_16px_rgba(60,40,20,0.2)] sm:h-12 sm:w-12"
-        style={{ transform: flip ? 'scaleX(-1)' : undefined }}
-      >
-        <img
-          src={src}
-          alt=""
-          className="h-full w-full object-cover"
-          style={{ filter: 'saturate(0.88) contrast(0.96) brightness(1.04)' }}
-          draggable={false}
-        />
-      </div>
-    </motion.div>
   )
 }

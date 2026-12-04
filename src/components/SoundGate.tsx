@@ -28,14 +28,7 @@ const CINEMATIC_OUT_MS = 1400
 const EASE_CSS = [0.25, 0.1, 0.25, 1] as const
 const EASE_LIFT = [0.3, 0.06, 0.24, 1] as const
 
-/** Soft photo peeks — watercolor-safari feel, not emoji stickers */
-const PEEK_ANIMALS = [
-  { src: '/animals/photos/elephant.jpg', alt: 'Elephant', rot: -10, size: 'w-[3.15rem] sm:w-[3.65rem]' },
-  { src: '/animals/photos/lion.jpg', alt: 'Lion', rot: -4, size: 'w-[3.35rem] sm:w-[3.85rem]' },
-  { src: '/animals/photos/giraffe.jpg', alt: 'Giraffe', rot: 2, size: 'w-[3.5rem] sm:w-[4rem]' },
-  { src: '/animals/photos/monkey.jpg', alt: 'Monkey', rot: 5, size: 'w-[3.15rem] sm:w-[3.65rem]' },
-  { src: '/animals/photos/zebra.jpg', alt: 'Zebra', rot: 11, size: 'w-[3.25rem] sm:w-[3.75rem]' },
-] as const
+const INVITE_ANIMALS_SRC = '/images/invite-animals.png'
 
 export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGateProps) {
   const reduced = !!useReducedMotion()
@@ -127,18 +120,6 @@ export function SoundGate({ onRevealStart, onDissolveStart, onOpened }: SoundGat
             >
               <StageWash />
 
-              <CornerCritter
-                src="/animals/photos/parrot.jpg"
-                className="left-[6%] top-[9%] sm:left-[11%]"
-                delay={0}
-              />
-              <CornerCritter
-                src="/animals/photos/tiger.jpg"
-                className="right-[5%] top-[10%] sm:right-[10%]"
-                delay={0.4}
-                flip
-              />
-
               <EnvelopeCard idleMotion={phase === 'closed'} />
 
               <div className="relative z-10 mt-6 flex flex-col items-center gap-1.5">
@@ -205,117 +186,6 @@ function StageWash() {
   )
 }
 
-function CornerCritter({
-  src,
-  className,
-  delay = 0,
-  flip = false,
-}: {
-  src: string
-  className: string
-  delay?: number
-  flip?: boolean
-}) {
-  return (
-    <motion.div
-      className={`pointer-events-none absolute z-[5] ${className}`}
-      aria-hidden
-      animate={{ y: [0, -8, 0] }}
-      transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay }}
-    >
-      <div
-        className="relative h-11 w-11 overflow-hidden rounded-full border-[2.5px] border-[#fffaf3] shadow-[0_8px_18px_rgba(60,40,20,0.22)] sm:h-14 sm:w-14"
-        style={{ transform: flip ? 'scaleX(-1)' : undefined }}
-      >
-        <img
-          src={src}
-          alt=""
-          className="h-full w-full object-cover"
-          style={{ filter: 'saturate(0.88) contrast(0.96) brightness(1.04)' }}
-          draggable={false}
-        />
-        <span
-          className="pointer-events-none absolute inset-0 rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 55%), linear-gradient(180deg, transparent 40%, rgba(212,163,115,0.18) 100%)',
-          }}
-        />
-      </div>
-    </motion.div>
-  )
-}
-
-function PeekPortrait({
-  src,
-  alt,
-  rot,
-  size,
-  index,
-  idleMotion,
-  lifting,
-  blooming,
-}: {
-  src: string
-  alt: string
-  rot: number
-  size: string
-  index: number
-  idleMotion: boolean
-  lifting: boolean
-  blooming: boolean
-}) {
-  return (
-    <motion.div
-      className={`relative -mx-1 ${size}`}
-      style={{
-        rotate: `${rot}deg`,
-        zIndex: index === 1 || index === 2 ? 3 : 1,
-      }}
-      animate={
-        lifting
-          ? { y: -16, opacity: blooming ? 0.35 : 1 }
-          : idleMotion
-            ? { y: [0, -5, 0] }
-            : { y: 0, opacity: 1 }
-      }
-      transition={
-        lifting || blooming
-          ? { duration: 1.1, ease: EASE_CSS }
-          : {
-              duration: 3.1 + index * 0.28,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: index * 0.1,
-            }
-      }
-    >
-      <div
-        className="relative aspect-square overflow-hidden rounded-full border-[2.5px] border-[#fffaf3]"
-        style={{
-          boxShadow:
-            '0 6px 14px rgba(60,40,20,0.28), inset 0 0 0 1px rgba(167,201,154,0.35)',
-        }}
-      >
-        <img
-          src={src}
-          alt={alt}
-          className="h-full w-full object-cover"
-          style={{ filter: 'saturate(0.9) contrast(0.97) brightness(1.03)' }}
-          draggable={false}
-        />
-        <span
-          className="pointer-events-none absolute inset-0 rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.32), transparent 50%), linear-gradient(165deg, transparent 45%, rgba(167,201,154,0.22) 100%)',
-          }}
-        />
-      </div>
-    </motion.div>
-  )
-}
-
 function EnvelopeCard({
   idleMotion = false,
   beat = 'idle' as CineBeat,
@@ -345,24 +215,30 @@ function EnvelopeCard({
       }
       transition={{ duration: blooming ? 1.15 : 0.6, ease: EASE_CSS }}
     >
-      <div
-        className="relative z-30 mb-[-1.85rem] flex h-[4.75rem] items-end justify-center sm:mb-[-2.1rem] sm:h-[5.4rem]"
-        aria-hidden
+      {/* Provided animal strip — peeks above the sealed envelope */}
+      <motion.div
+        className="relative z-30 mb-[-1.75rem] w-full px-1 sm:mb-[-2rem] sm:px-2"
+        animate={
+          lifting
+            ? { y: -14, opacity: blooming ? 0.3 : 1 }
+            : idleMotion
+              ? { y: [0, -4, 0] }
+              : { y: 0, opacity: 1 }
+        }
+        transition={
+          lifting || blooming
+            ? { duration: 1.1, ease: EASE_CSS }
+            : { duration: 3.4, repeat: Infinity, ease: 'easeInOut' }
+        }
       >
-        {PEEK_ANIMALS.map((animal, i) => (
-          <PeekPortrait
-            key={animal.src}
-            src={animal.src}
-            alt=""
-            rot={animal.rot}
-            size={animal.size}
-            index={i}
-            idleMotion={idleMotion}
-            lifting={lifting}
-            blooming={blooming}
-          />
-        ))}
-      </div>
+        <img
+          src={INVITE_ANIMALS_SRC}
+          alt=""
+          className="mx-auto h-auto w-full object-contain drop-shadow-[0_12px_22px_rgba(60,40,20,0.24)]"
+          draggable={false}
+          aria-hidden
+        />
+      </motion.div>
 
       {/* Envelope body — stronger contrast vs cream stage */}
       <div
