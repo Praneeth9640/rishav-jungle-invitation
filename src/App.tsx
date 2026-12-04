@@ -1,4 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimalMoments } from '@/components/AnimalMoments'
 import { EventDetails } from '@/components/EventDetails'
@@ -61,30 +61,36 @@ export default function App() {
         {!opened && <SoundGate key="gate" onOpen={() => void openInvite()} />}
       </AnimatePresence>
 
-      {opened && (
-        <>
-          <LeafDrift />
+      <AnimatePresence>
+        {opened && (
+          <motion.div
+            key="inside"
+            initial={{ opacity: 0, scale: 0.97, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <LeafDrift />
 
-          <main className="relative z-10">
-            <JungleHero onScrollToDetails={scrollToDetails} />
+            <main className="relative z-10">
+              <JungleHero onScrollToDetails={scrollToDetails} />
 
-            {/* Soft transition into deeper jungle sections */}
-            <div className="relative bg-gradient-to-b from-[#f6f0e4] via-[#1a3a2a] to-[#05160e] text-[#fff8e7]">
-              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-                <Fireflies />
+              <div className="relative bg-gradient-to-b from-[#f6f0e4] via-[#1a3a2a] to-[#05160e] text-[#fff8e7]">
+                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+                  <Fireflies />
+                </div>
+                <AnimalMoments />
+                <EventDetails />
               </div>
-              <AnimalMoments />
-              <EventDetails />
-            </div>
-          </main>
+            </main>
 
-          <footer className="relative z-10 bg-[#05160e] px-5 pb-20 pt-6 text-center text-sm text-[#7dcea0]/80">
-            With warm wishes · 15 December 2026
-          </footer>
+            <footer className="relative z-10 bg-[#05160e] px-5 pb-20 pt-6 text-center text-sm text-[#7dcea0]/80">
+              With warm wishes · 15 December 2026
+            </footer>
 
-          <SoundToggle soundOn={soundOn} onToggle={toggleSound} />
-        </>
-      )}
+            <SoundToggle soundOn={soundOn} onToggle={toggleSound} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
