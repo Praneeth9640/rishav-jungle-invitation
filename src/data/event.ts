@@ -6,7 +6,13 @@ export const EVENT = {
   directions:
     'https://www.google.com/maps/dir/?api=1&destination=Vididillu%20function%20hall%2C%20Rajahmundry',
   hosts: 'Poripireddy Tagore & Sridevi',
-  tagline: 'A wild little jungle celebration for our little explorer',
+  /** Card matter under “You're Invited!” — leads into hero name once */
+  inviteRoar: 'A little roar, a lot of joy!',
+  inviteOne: 'Our little explorer is turning ONE!',
+  inviteLead:
+    'Join us for a fun-filled jungle celebration as we celebrate the 1st Birthday of',
+  /** Legacy short line (unused on main card; kept for alternate heroes) */
+  tagline: 'Our little explorer is turning ONE!',
 } as const
 
 export const ANIMAL_PHOTOS = [

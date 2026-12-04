@@ -133,10 +133,6 @@ export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
                 You&apos;re Invited!
               </p>
 
-              <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.28em] text-[#8c643c]/90">
-                A wild little celebration
-              </p>
-
               <div
                 className="mt-4 flex items-center gap-2"
                 aria-hidden
@@ -160,13 +156,27 @@ export function JungleHero({ onScrollToDetails }: JungleHeroProps) {
                 />
               </motion.div>
 
-              <h1 className="mt-4 font-[family-name:var(--font-display)] text-[clamp(2.05rem,9.2vw,2.95rem)] font-semibold leading-[1.05] tracking-tight text-[#2c2118]">
+              <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#5f8f5a] sm:text-xs sm:tracking-[0.26em]">
+                <span className="mr-1.5 inline-block text-[0.85em] opacity-80" aria-hidden>
+                  ✦
+                </span>
+                {EVENT.inviteRoar}
+                <span className="ml-1.5 inline-block text-[0.85em] opacity-80" aria-hidden>
+                  ✦
+                </span>
+              </p>
+
+              <p className="mt-3 max-w-[20rem] font-[family-name:var(--font-script)] text-[1.35rem] leading-snug text-[#8c643c] sm:text-[1.5rem]">
+                {EVENT.inviteOne}
+              </p>
+
+              <p className="mt-3 max-w-[19rem] text-sm leading-relaxed text-[#6b5848] sm:max-w-[21rem] sm:text-[0.95rem]">
+                {EVENT.inviteLead}
+              </p>
+
+              <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2.05rem,9.2vw,2.95rem)] font-semibold leading-[1.05] tracking-tight text-[#2c2118]">
                 {EVENT.name}
               </h1>
-
-              <p className="mt-3 max-w-[18.5rem] text-sm leading-relaxed text-[#6b5848] sm:text-[0.95rem]">
-                {EVENT.tagline}
-              </p>
 
               <button
                 type="button"
